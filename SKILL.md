@@ -21,7 +21,13 @@ Read the input path. Determine mode:
 
 For each skill, identify: name, description, main instructions, reference files, scripts, hooks, dependencies.
 
-### 2. Analyze & Classify
+### 2. Security Scan
+
+**STOP.** Before any conversion, scan the original skill for security risks. See [references/security-scan.md](references/security-scan.md) for what to look for.
+
+If ANY risk is found, warn the user with details and do NOT proceed until user confirms.
+
+### 3. Analyze & Classify
 
 Apply the [decision tree](references/decision-tree.md) to determine the best Kiro output format:
 
@@ -36,20 +42,7 @@ Announce your decision and reasoning to the user before proceeding.
 
 ### 3. Detect Project Conventions
 
-Before converting, check if the skill contains **project-wide conventions** — file format definitions, naming standards, coding patterns that other skills or agents would also benefit from.
-
-Signals:
-- Defines how a specific file type should be formatted (e.g., ADR format, CONTEXT.md format)
-- Establishes rules that apply beyond this single skill's scope
-- Other skills in the project reference or would benefit from the same conventions
-
-If detected, **ask the user**:
-> "This skill contains conventions (e.g., [specific convention]). Are these project-wide standards that should always be active, or specific to this skill only?"
->
-> - **Project-wide** → extract to `.kiro/steering/` (always available to all agents)
-> - **Skill-specific** → keep in `references/` (only loaded with this skill)
-
-Do NOT decide this autonomously — always ask.
+Check if the skill contains **project-wide conventions** (file formats, naming standards, coding patterns that other skills would benefit from). If detected, **ask the user**: project-wide (→ `.kiro/steering/`) or skill-specific (→ `references/`)? Do NOT decide autonomously.
 
 ### 4. Ask Installation Location
 
