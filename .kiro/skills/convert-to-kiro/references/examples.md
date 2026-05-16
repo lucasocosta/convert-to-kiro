@@ -82,27 +82,40 @@ SKILL.md content: Rules for ultra-compressed communication mode that should chan
 
 ```
 skills/misc/git-guardrails-claude-code/
-└── SKILL.md
+├── SKILL.md
+└── scripts/
+    └── block-dangerous-git.sh
 ```
 
-The skill instructs the agent to set up hooks that block dangerous git commands (push, reset --hard, clean, etc.).
+The original SKILL.md *teaches the user* to copy a hook script and add a `PreToolUse` entry to `.claude/settings.json` so Claude Code blocks dangerous git commands.
+
+### Intent vs Mechanism
+
+| | Value |
+|---|---|
+| **Intent** | Block dangerous git commands before they execute |
+| **CC Mechanism** | `PreToolUse` hook with `Bash` matcher in `.claude/settings.json`, plus a script the user installs manually |
+| **Kiro Mechanism** | `preToolUse` hook with `execute_bash` matcher in a Kiro Agent JSON; the agent ships with the hook already wired |
+
+**Trap to avoid**: reading the original literally as "a skill that teaches setup" and converting to a pure Skill with the same setup instructions but in Kiro nomenclature. That preserves the mechanism instead of translating it.
 
 ### After (Kiro CLI — Skill + Agent)
 
 ```
 .kiro/skills/git-guardrails/
-├── SKILL.md              # Instructions explaining the guardrails
+├── SKILL.md                       # Documents what the agent blocks and how to use it
 └── references/
-    └── blocked-commands.md
+    └── block-dangerous-git.sh     # The hook script (executable)
 
-.kiro/agents/git-guardrails.json
+.kiro/agents/git-guardrails.json   # Agent with the hook embedded
 ```
 
 **Agent JSON:**
 ```json
 {
   "name": "git-guardrails",
-  "description": "Agent with git safety hooks that block dangerous commands",
+  "description": "Blocks dangerous git commands via preToolUse hook on execute_bash",
+  "prompt": "file://../skills/git-guardrails/SKILL.md",
   "tools": ["read", "write", "shell"],
   "allowedTools": ["read"],
   "resources": [
@@ -113,30 +126,23 @@ The skill instructs the agent to set up hooks that block dangerous git commands 
     "preToolUse": [
       {
         "matcher": "execute_bash",
-        "command": "python3 .kiro/scripts/validate-git-command.py"
+        "command": "bash ~/.kiro/skills/git-guardrails/references/block-dangerous-git.sh"
       }
     ]
   }
 }
 ```
 
-**Validator script** (`.kiro/scripts/validate-git-command.py`):
-```python
-import sys, json
+**Hook script** (`references/block-dangerous-git.sh`) — same logic as the original CC script. Reads the `preToolUse` event JSON from stdin, extracts `.tool_input.command`, matches against a list of dangerous patterns, exits 2 to block.
 
-BLOCKED = ["push --force", "reset --hard", "clean -f", "branch -D"]
-event = json.load(sys.stdin)
-cmd = event.get("tool_input", {}).get("command", "")
+**What changed:**
+- Skill name: `git-guardrails-claude-code` → `git-guardrails` (platform suffix stripped)
+- Mechanism: CC `PreToolUse` in `.claude/settings.json` → Kiro `preToolUse` in `.kiro/agents/git-guardrails.json`
+- Matcher: `Bash` → `execute_bash` (Kiro canonical)
+- Setup instructions: removed. The hook is wired automatically when the agent is selected — there's nothing to install.
+- Blocked patterns and block message: identical to the original
 
-for blocked in BLOCKED:
-    if blocked in cmd:
-        print(f"BLOCKED: '{blocked}' is a dangerous git operation.", file=sys.stderr)
-        sys.exit(2)
-
-sys.exit(0)
-```
-
-**Decision:** Skill + Agent — the original skill's purpose is to block commands, which requires `preToolUse` hooks with exit code 2.
+**Decision:** Skill + Agent. The intent (block commands via `preToolUse` exit 2) maps directly to a Kiro Agent hook. Pure-Skill conversion would have preserved the foreign mechanism as instructions, which is the anti-pattern called out in [decision-tree.md](decision-tree.md).
 
 ---
 

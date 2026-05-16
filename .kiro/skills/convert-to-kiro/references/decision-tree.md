@@ -4,6 +4,53 @@ Use this tree to determine the best Kiro CLI format for a given skill.
 
 ---
 
+## Step 0 — Mandatory: Extract Intent vs Mechanism
+
+**Apply this BEFORE the decision tree.**
+
+Skills written for other platforms (Claude Code, Cursor, generic markdown) describe behavior in terms of that platform's mechanism. Kiro often has a native equivalent. Confusing intent with mechanism leads to wrong format choices.
+
+### Definitions
+
+- **INTENT** — what the skill's behavior accomplishes for the user/agent. Example: "block dangerous git commands", "auto-format files after writes", "inject git status on agent spawn", "give the agent a list of testing strategies".
+- **MECHANISM** — how the original platform implements that intent. Example: "PreToolUse hook in `.claude/settings.json`", "subagent Markdown file", "slash command in `~/.claude/commands/`".
+
+### How to extract
+
+Ask: *"If I ignore HOW the original platform does this, what is the user trying to achieve?"*
+
+Then check: *"Does Kiro have a native way to express that intent?"*
+
+| If the original… | Kiro-native equivalent |
+|------------------|------------------------|
+| Tells you how to install a CC `PreToolUse` hook | Kiro Agent with `preToolUse` hook embedded |
+| Tells you how to install a CC `PostToolUse` hook | Kiro Agent with `postToolUse` hook embedded |
+| Defines a CC subagent (`.claude/agents/*.md`) | Kiro Agent (`.kiro/agents/*.json`) |
+| Configures an MCP server in `.claude/mcp.json` | Kiro Agent with `mcpServers` or a Power |
+| Defines a slash command (`/foo`) | Kiro Skill with description triggers |
+| Hardcodes always-on rules in CLAUDE.md | Kiro Steering (`.kiro/steering/*.md`) |
+| Provides scripts to run as hooks | Kiro Agent hooks (script becomes the hook command) |
+
+### Anti-patterns to refuse
+
+1. **"Setup skill" trap** — treating a skill whose intent is a hook/agent behavior as a pure instructional Skill that teaches the user to install something. If Kiro has the native mechanism, the conversion *uses* it; it does not document how to install it.
+2. **"Translate the docs" trap** — copying CC-specific terminology (`PreToolUse`, `Bash` matcher, `.claude/settings.json`) into the Kiro output verbatim. Translate to Kiro nomenclature (`preToolUse`, `execute_bash`, `.kiro/agents/*.json`).
+3. **"Keep the platform name" trap** — preserving suffixes like `-claude-code` in the Kiro skill name. Strip them; the Kiro version is platform-native.
+
+### Worked example
+
+**Original** (Claude Code): a skill called `git-guardrails-claude-code` whose body teaches the user to copy a hook script and add a `PreToolUse` entry to `.claude/settings.json`.
+
+- **Intent**: block dangerous git commands before they execute.
+- **Mechanism (CC)**: `PreToolUse` hook with `Bash` matcher in `.claude/settings.json`.
+- **Mechanism (Kiro)**: `preToolUse` hook with `execute_bash` matcher in `.kiro/agents/git-guardrails.json`.
+- **Wrong conversion**: a Skill named `git-guardrails-claude-code` that contains the same setup instructions, just relabeled.
+- **Right conversion**: a Skill+Agent named `git-guardrails`. The script lives in `references/`, the hook is registered in the agent JSON, the SKILL.md documents what the protection does and how to invoke the agent.
+
+Once intent is extracted and any Kiro-native translation is identified, proceed to Step 1.
+
+---
+
 ## Step 1: Is it "always-on"?
 
 Does this skill define rules/conventions that should apply to EVERY interaction, without the user needing to invoke it?

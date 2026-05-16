@@ -30,11 +30,15 @@ Run this checklist after converting a skill. All items must pass.
 
 ## Content Validation
 
+- [ ] **Intent extracted** — the skill's INTENT (what it accomplishes) was identified separately from its MECHANISM (how the source platform implements it). The chosen format addresses the intent.
+- [ ] **Mechanism translated, not copied** — references to the source platform's mechanism (`PreToolUse`, `.claude/settings.json`, CC `Bash` matcher, slash commands like `/foo`) are translated to Kiro equivalents (`preToolUse`, `.kiro/agents/*.json`, `execute_bash`, description-based activation). They are NOT preserved as instructional content.
+- [ ] **No platform suffix in name** — names like `<skill>-claude-code` were stripped to `<skill>`. The Kiro version is platform-native.
 - [ ] **Intent preserved** — the converted skill does exactly what the original did
-- [ ] **No content lost** — all instructions, examples, and references are present
+- [ ] **No content lost** — all instructions, examples, and references are present, either directly or translated to the equivalent Kiro mechanism
 - [ ] **No content invented** — did NOT add rules, behaviors, or instructions not in the original. If original has N rules, output has N rules.
 - [ ] **Substance unchanged** — restructuring (headings, bullets) is OK, but wording changes must not alter meaning
-- [ ] **Scripts handled** — original scripts converted to hooks, references, or noted as prerequisites
+- [ ] **Scripts handled correctly** — original scripts that were CC hooks became Kiro Agent hooks (not loose `references/` files). Standalone utilities or templates stay in `references/`.
+- [ ] **Setup instructions removed when redundant** — if the original told the user to install something that Kiro now provides natively (e.g., the agent hook), those setup steps are dropped. The Kiro mechanism replaces them.
 - [ ] **Arguments supported** — if original accepted input, uses `$ARGUMENTS` or `${N}` placeholders
 
 ---
