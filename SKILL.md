@@ -7,17 +7,9 @@ description: Convert agent skills from any format (Claude Code, generic markdown
 
 ## Activation
 
-This skill activates automatically when you ask to convert or migrate a skill to Kiro CLI format. Provide the path to the skill in your message.
+This skill activates automatically when you ask to convert or migrate a skill to Kiro CLI format.
 
-**Input** can be:
-- A single `.md` file path
-- A skill folder path (containing SKILL.md or similar)
-- A parent folder with multiple skill subfolders (batch mode)
-
-Example prompts:
-- "Convert ./skills/engineering/tdd to Kiro format"
-- "Migrate all skills in ./skills/productivity/ to Kiro CLI"
-- "Transform this skill to work with Kiro"
+**Input**: a file path, a skill folder, or a parent folder (batch mode).
 
 ## Workflow
 
@@ -59,7 +51,17 @@ If detected, **ask the user**:
 
 Do NOT decide this autonomously — always ask.
 
-### 4. Convert
+### 4. Ask Installation Location
+
+**STOP. Before writing any files, ask the user:**
+
+> "Where should I save the converted skill?"
+> - `.kiro/skills/` (this project only)
+> - `~/.kiro/skills/` (global — available in all projects)
+
+Wait for the answer before proceeding. Do NOT assume a default.
+
+### 5. Convert
 
 Generate output following [Kiro formats reference](references/kiro-formats.md):
 
@@ -70,11 +72,11 @@ Generate output following [Kiro formats reference](references/kiro-formats.md):
 - Add `$ARGUMENTS` placeholders if skill accepts input
 - Update internal links to point to `references/`
 
-### 5. Validate
+### 6. Validate
 
 Run the [conversion checklist](references/conversion-checklist.md). Fix any issues before presenting output.
 
-### 6. Present
+### 7. Present
 
 Show the user:
 - Files created (with paths)
@@ -88,10 +90,10 @@ Ask: "Want me to adjust anything?"
 - **NEVER invent content** — do not add rules, behaviors, or instructions that are not in the original. If the original has 3 rules, the output has 3 rules. No "helpful additions".
 - **NEVER remove content** — every instruction in the original must appear in the output
 - **Restructure, don't rewrite** — you may add headings, bullet formatting, and structure for clarity, but the substance must be identical
+- **ALWAYS ask installation location** — never assume local or global without asking
 - Preserve the original skill's intent and behavior exactly
 - Match the language of the original skill (English → English, Portuguese → Portuguese)
 - Never exceed 100 lines in SKILL.md — split to `references/` if needed
-- Default output location: `.kiro/skills/<skill-name>/` — ask user if different
 - In batch mode: present plan first, convert only after confirmation
 - If unsure about format choice, ask the user instead of guessing
 - Skills in Kiro activate by description matching, not slash commands — write descriptions accordingly
