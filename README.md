@@ -13,21 +13,21 @@ Given a skill in any format, this skill:
 
 ## Installation
 
-Copy the skill to your Kiro skills directory:
+### Quick install (paste this to your LLM)
 
-```bash
-# Project-level (this project only)
-cp -r . .kiro/skills/convert-to-kiro/
-
-# Global (all projects)
-cp -r . ~/.kiro/skills/convert-to-kiro/
+**Project-level** (this project only):
+```
+Install the convert-to-kiro skill from https://github.com/lucasocosta/convert-to-kiro into .kiro/skills/convert-to-kiro/. Clone the repo to /tmp, copy SKILL.md, references/, and kiro-cli-reference.md into the skill folder, then clean up.
 ```
 
-Or clone directly:
-
-```bash
-git clone https://github.com/lucasgomesoficial/convert-to-kiro .kiro/skills/convert-to-kiro
+**Global** (all projects):
 ```
+Install the convert-to-kiro skill from https://github.com/lucasocosta/convert-to-kiro into ~/.kiro/skills/convert-to-kiro/. Clone the repo to /tmp, copy SKILL.md, references/, and kiro-cli-reference.md into the skill folder, then clean up.
+```
+
+### Manual install
+
+See [INSTALL.md](./INSTALL.md) for step-by-step commands.
 
 ## Usage
 
